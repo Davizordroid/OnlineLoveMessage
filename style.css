@@ -1,0 +1,285 @@
+/* =============================================
+   D&D TERMINAL — STYLE.CSS
+   ============================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #000000;
+  --text: #C0C0C0;
+  --text-bright: #FFFFFF;
+  --text-dim: #707070;
+  --accent: #00FF41;
+  --accent-soft: #00CC33;
+  --error: #FF4444;
+  --warn: #FFAA00;
+  --font: 'Consolas', 'Lucida Console', 'Courier New', monospace;
+  --font-size: 14px;
+  --line-height: 1.6;
+  --padding: 20px;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  font-family: var(--font);
+  font-size: var(--font-size);
+  color: var(--text);
+  line-height: var(--line-height);
+}
+
+/* =============================================
+   TERMINAL CONTAINER
+   ============================================= */
+
+#terminal {
+  position: fixed;
+  inset: 0;
+  padding: var(--padding);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+/* Hide scrollbar */
+#terminal::-webkit-scrollbar { display: none; }
+#terminal { -ms-overflow-style: none; scrollbar-width: none; }
+
+#output {
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* =============================================
+   TEXT LINES
+   ============================================= */
+
+.line {
+  display: block;
+  min-height: 1.6em;
+  opacity: 0;
+  animation: fadeIn 0.1s forwards;
+}
+
+.line.instant { opacity: 1; animation: none; }
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* Color variants */
+.line-dim    { color: var(--text-dim); }
+.line-bright { color: var(--text-bright); }
+.line-green  { color: var(--accent); }
+.line-green-soft { color: var(--accent-soft); }
+.line-warn   { color: var(--warn); }
+.line-error  { color: var(--error); }
+.line-year   { color: var(--text-bright); font-size: 1.1em; letter-spacing: 0.1em; }
+.line-empty  { min-height: 1em; opacity: 1; }
+.line-ascii  { color: var(--accent); white-space: pre; font-size: 0.65em; line-height: 1.2; }
+.line-final  { color: var(--text-bright); line-height: 2; }
+.line-cmd    { color: var(--accent); }
+
+/* =============================================
+   PROGRESS BAR
+   ============================================= */
+
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: fadeIn 0.1s forwards;
+}
+
+.progress-bar-outer {
+  flex: 1;
+  height: 10px;
+  border: 1px solid var(--text-dim);
+  background: #111;
+  max-width: 300px;
+}
+
+.progress-bar-inner {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.05s linear;
+}
+
+.progress-label {
+  color: var(--text-dim);
+  font-size: 0.85em;
+  min-width: 40px;
+}
+
+/* =============================================
+   CURSOR
+   ============================================= */
+
+.cursor {
+  color: var(--accent);
+  animation: blink 1s step-end infinite;
+  display: inline-block;
+  line-height: 1;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+#cursor-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+#prompt-symbol {
+  color: var(--accent);
+}
+
+/* =============================================
+   IMAGE OVERLAY
+   ============================================= */
+
+#image-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.memory-img {
+  position: absolute;
+  opacity: 0;
+  object-fit: cover;
+  border: 1px solid rgba(0, 255, 65, 0.1);
+  filter: grayscale(30%) brightness(0.7);
+  transition: opacity 3s ease-in-out;
+  max-width: 45vw;
+  max-height: 40vh;
+  pointer-events: none;
+  user-select: none;
+}
+
+.memory-img.visible {
+  opacity: 0.48;
+}
+
+/* =============================================
+   SCANLINES EFFECT
+   ============================================= */
+
+#terminal::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* =============================================
+   RESPONSIVE — MOBILE FIRST
+   ============================================= */
+
+@media (max-width: 600px) {
+  :root {
+    --font-size: 12px;
+    --padding: 12px;
+  }
+
+  .line-ascii {
+    font-size: 0.42em;
+    line-height: 1.15;
+  }
+
+  .progress-bar-outer {
+    max-width: 200px;
+  }
+
+  .memory-img {
+    max-width: 55vw;
+    max-height: 35vh;
+  }
+}
+
+@media (max-width: 380px) {
+  :root {
+    --font-size: 11px;
+    --padding: 10px;
+  }
+
+  .line-ascii {
+    font-size: 0.36em;
+  }
+}
+
+/* =============================================
+   SELECTION
+   ============================================= */
+
+::selection {
+  background: rgba(0, 255, 65, 0.3);
+  color: var(--text-bright);
+}
+
+/* =============================================
+   PHOTO GRID
+   ============================================= */
+
+#photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 4px;
+  margin-top: 16px;
+  opacity: 0;
+  transition: opacity 1.2s ease-in;
+}
+
+#photo-grid.visible {
+  opacity: 1;
+}
+
+#photo-grid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  filter: grayscale(20%) brightness(0.75);
+  border: 1px solid rgba(0, 255, 65, 0.15);
+  transition: filter 0.4s ease, transform 0.3s ease;
+  display: block;
+}
+
+#photo-grid img:hover {
+  filter: grayscale(0%) brightness(1);
+  transform: scale(1.04);
+  z-index: 2;
+  position: relative;
+}
+
+@media (max-width: 600px) {
+  #photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 3px;
+  }
+}
